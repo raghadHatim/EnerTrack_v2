@@ -11,6 +11,8 @@ EWELINK_EMAIL = os.getenv("EWELINK_EMAIL")
 EWELINK_PASSWORD = os.getenv("EWELINK_PASSWORD")
 EWELINK_REGION = os.getenv("EWELINK_REGION", "eu")
 
+_mail_user = os.getenv("EMAIL_HOST_USER", "").strip()
+_mail_password = os.getenv("EMAIL_HOST_PASSWORD", "").replace(" ", "")
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
@@ -100,6 +102,23 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+if _mail_user and _mail_password:          # credentials in .env -> really send through Gmail
+    MAILERS = {
+        "default": {
+            "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+            "OPTIONS": {
+                "host": "smtp.gmail.com",
+                "port": 587,
+                "use_tls": True,
+                "username": _mail_user,
+                "password": _mail_password,
+            },
+        },
+    }
+else:                                       # no credentials -> only print e-mails in the terminal
+    MAILERS = {"default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"}}
+
+
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
@@ -130,8 +149,7 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+
+DEFAULT_FROM_EMAIL = f"EnerTrack <{_mail_user}>" if _mail_user else "EnerTrack <noreply@enertrack.local>"
+SITE_URL = os.getenv("SITE_URL", "http://127.0.0.1:8000")
+ALERT_EMAIL_TO = os.getenv("ALERT_EMAIL_TO", "") 

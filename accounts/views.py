@@ -8,6 +8,7 @@ from django.utils.encoding import force_bytes, force_str
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from .forms import SignUpForm, EmailLoginForm, ForgotPasswordForm, SetNewPasswordForm
+from dashboard.views import home_view  # noqa: F401  (the dashboard page and its data live in the dashboard app)
 
 
 
@@ -40,11 +41,6 @@ def logout_view(request):
     return redirect('login')
 
 
-@login_required
-def home_view(request):
-    return render(request, 'dashboard/home.html', {'user': request.user})
-
-
 def signup_view(request):
     if request.method == 'POST':
         form = SignUpForm(request.POST)
@@ -63,8 +59,8 @@ def forgot_password_view(request):
         form = ForgotPasswordForm(request.POST)
         if form.is_valid():
             email = form.cleaned_data.get('email')
-            try:
-                user = User.objects.filter(email=email).first()
+            user = User.objects.filter(email=email).first()
+            if user:   # unknown e-mails get the same answer, without sending anything
                 uid = urlsafe_base64_encode(force_bytes(user.pk))
                 token = default_token_generator.make_token(user)
                 reset_link = request.build_absolute_uri(f'/accounts/reset-password/{uid}/{token}/')
@@ -76,8 +72,6 @@ def forgot_password_view(request):
                     recipient_list=[email],
                     fail_silently=False,
                 )
-            except User.DoesNotExist:
-                pass
             sent = True
     else:
         form = ForgotPasswordForm()

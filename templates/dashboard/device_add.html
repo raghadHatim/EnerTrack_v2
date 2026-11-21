@@ -18,9 +18,9 @@
     </div>
   </div>
 
-  {% if received %}
-  <div class="da-note" role="status">
-    Received: {{ received.name }} ({{ received.device_id }}). Saving to the database is not connected yet.
+  {% if error %}
+  <div class="da-note" role="alert" style="background:#fee2e2;color:#991b1b;border-color:#fecaca">
+    {{ error }}
   </div>
   {% endif %}
 
@@ -47,12 +47,12 @@
       <!-- Shown only when "Other" is selected -->
       <div class="da-field" id="customType" hidden>
         <label for="f-type">What type of device is it?</label>
-        <input id="f-type" name="device_type" maxlength="40" placeholder="e.g. Water heater">
+        <input id="f-type" name="device_type" maxlength="40" placeholder="e.g. Water heater" value="{{ received.device_type }}">
       </div>
 
       <div class="da-field">
         <label for="f-name">Device name</label>
-        <input id="f-name" name="name" required maxlength="60" placeholder="e.g. Kitchen dishwasher">
+        <input id="f-name" name="name" required maxlength="60" placeholder="e.g. Kitchen dishwasher" value="{{ received.name }}">
       </div>
 
       <div class="da-field">
@@ -61,24 +61,24 @@
         <small>Generated automatically and unique.</small>
       </div>
 
-      <details class="da-more">
+      <details class="da-more"{% if error %} open{% endif %}>
         <summary>More details <em>(optional)</em></summary>
 
         <div class="da-field">
           <label for="f-plug">Smart plug ID</label>
-          <input id="f-plug" name="plug_id" maxlength="30" placeholder="e.g. 1000xxxxxx">
+          <input id="f-plug" name="plug_id" maxlength="100" placeholder="e.g. 1000xxxxxx" value="{{ received.plug_id }}">
           <small>Links this device to its sensor so readings can be collected. In the eWeLink app, open the plug and tap the (i) icon.</small>
         </div>
 
         <div class="da-field">
           <label for="f-power">Rated power (W)</label>
-          <input id="f-power" name="rated_power" type="number" min="1" step="1" inputmode="numeric" placeholder="1900">
+          <input id="f-power" name="rated_power" type="number" min="1" step="1" inputmode="numeric" placeholder="1900" value="{{ received.rated_power }}">
           <small>Printed on the device label. Helps the system judge what counts as abnormal.</small>
         </div>
 
         <div class="da-field">
           <label for="f-location">Location</label>
-          <input id="f-location" name="location" maxlength="40" placeholder="e.g. Kitchen">
+          <input id="f-location" name="location" maxlength="40" placeholder="e.g. Kitchen" value="{{ received.location }}">
           <small>Used to group devices and label alerts.</small>
         </div>
       </details>

@@ -86,4 +86,54 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="{% static 'dashboard/js/devices3d.js' %}?v=4"></script>
 <script src="{% static 'dashboard/js/devices.js' %}?v=4"></script>
+
+{% url 'devices_live' as live_url %}
+<script>
+/* Live updates: every few seconds ask the server for the newest readings. */
+(function () {
+  var LIVE_URL = "{{ live_url }}";
+  var EVERY_MS = 5000;
+  if (!LIVE_URL) return;
+
+  function setText(id, text) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+
+  function apply(devs) {
+    var cards = document.querySelectorAll('.dv-link[data-id]');
+    if (cards.length !== devs.length) { location.reload(); return; }   // a device was added/removed
+    var detail = document.getElementById('detail');
+    var openId = (document.getElementById('d-id') || {}).textContent;
+
+    for (var i = 0; i < devs.length; i++) {
+      var d = devs[i];
+      var card = document.querySelector('.dv-link[data-id="' + d.device_id + '"]');
+      if (!card) { location.reload(); return; }
+      if (card.dataset.status !== d.status) { location.reload(); return; }  // look & 3D animation change with status
+
+      card.dataset.statusLabel = d.status_label;
+      card.dataset.power = d.power;
+      card.dataset.voltage = d.voltage;
+      card.dataset.current = d.current;
+
+      if (detail && !detail.hidden && openId && openId.trim() === d.device_id) {
+        setText('d-power', Number(d.power).toFixed(1));
+        setText('d-voltage', Number(d.voltage).toFixed(1));
+        setText('d-current', Number(d.current).toFixed(2));
+        setText('d-status', d.status_label);
+      }
+    }
+  }
+
+  function poll() {
+    if (document.hidden) return;                       // do nothing while the tab is in the background
+    fetch(LIVE_URL, { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) { if (data && data.devices) apply(data.devices); })
+      .catch(function () { /* server busy or offline: try again next time */ });
+  }
+  setInterval(poll, EVERY_MS);
+})();
+</script>
 {% endblock %}

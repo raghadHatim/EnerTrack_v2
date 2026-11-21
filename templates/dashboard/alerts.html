@@ -23,11 +23,12 @@
                     <th>Device</th>
                     <th>Alert Type</th>
                     <th>Status</th>
+                    <th>Action</th>
                 </tr>
             </thead>
             <tbody>
                 {% for alert in alerts %}
-                <tr>
+                <tr{% if alert.is_resolved %} style="opacity:.55"{% endif %}>
                     <td class="cell-date">{{ alert.created_at|date:"M d, Y - H:i" }}</td>
                     <td class="cell-device">{{ alert.device.name }}</td>
                     <td class="cell-type">{{ alert.message }}</td>
@@ -36,38 +37,20 @@
                             <span class="dot"></span> {{ alert.severity|title }}
                         </span>
                     </td>
+                    <td>
+                        {% if alert.is_resolved %}
+                        <span style="color:#16a34a;font-weight:600;">Resolved</span>
+                        {% else %}
+                        <form method="post" action="{% url 'alert_resolve' alert.id %}" style="margin:0">
+                            {% csrf_token %}
+                            <button type="submit" style="padding:6px 12px;border:1px solid #11428D;border-radius:8px;background:#fff;color:#11428D;font-weight:600;cursor:pointer;">Mark resolved</button>
+                        </form>
+                        {% endif %}
+                    </td>
                 </tr>
                 {% empty %}
-                <!-- بيانات تجريبية لمعاينة التصميم -->
                 <tr>
-                    <td class="cell-date">Oct 26, 2026 - 14:30</td>
-                    <td class="cell-device">Living Room AC</td>
-                    <td class="cell-type">Very high energy consumption</td>
-                    <td>
-                        <span class="status-badge critical">
-                            <span class="dot"></span> Critical
-                        </span>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="cell-date">Oct 26, 2026 - 10:15</td>
-                    <td class="cell-device">Kitchen Refrigerator</td>
-                    <td class="cell-type">Power fluctuation</td>
-                    <td>
-                        <span class="status-badge warning">
-                            <span class="dot"></span> Warning
-                        </span>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="cell-date">Oct 25, 2026 - 08:00</td>
-                    <td class="cell-device">Water Heater</td>
-                    <td class="cell-type">Operating outside peak hours</td>
-                    <td>
-                        <span class="status-badge critical">
-                            <span class="dot"></span> Critical
-                        </span>
-                    </td>
+                    <td colspan="5" style="text-align:center;color:#6b7280;padding:24px;">No alerts yet. Everything looks normal.</td>
                 </tr>
                 {% endfor %}
             </tbody>

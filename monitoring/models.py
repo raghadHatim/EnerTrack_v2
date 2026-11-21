@@ -30,3 +30,21 @@ class Alert(models.Model):
 
      def __str__(self):
         return f"{self.device.name} - {self.severity}: {self.message}"
+
+
+class DailyConsumption(models.Model):
+    """Energy used by one device on one day (kWh). Feeds the weekly chart and the forecast."""
+    SOURCES = [('history', 'eWeLink history export'), ('live', 'Integrated from live readings')]
+
+    device = models.ForeignKey('devices.Device', on_delete=models.CASCADE, related_name='daily_totals')
+    day = models.DateField()
+    kwh = models.FloatField(default=0.0)
+    source = models.CharField(max_length=10, choices=SOURCES, default='live')
+    coverage = models.FloatField(default=1.0, help_text='Share of the day covered by readings (1 = the whole day)')
+
+    class Meta:
+        unique_together = ('device', 'day')
+        ordering = ['day']
+
+    def __str__(self):
+        return f"{self.device.name} {self.day}: {self.kwh:.2f} kWh"

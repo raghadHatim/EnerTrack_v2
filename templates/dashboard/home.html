@@ -35,18 +35,16 @@
                     </tr>
                 </thead>
                 <tbody>
+                    {% for alert in latest_alerts %}
                     <tr>
-                        <td class="device-cell">Living Room AC</td>
-                        <td class="alert-cell"><span class="dot dot-high"></span> Very high energy consumption</td>
+                        <td class="device-cell">{{ alert.device.name }}</td>
+                        <td class="alert-cell"><span class="dot {% if alert.severity == 'critical' %}dot-high{% else %}dot-medium{% endif %}"></span> {{ alert.message }}</td>
                     </tr>
+                    {% empty %}
                     <tr>
-                        <td class="device-cell">Kitchen Refrigerator</td>
-                        <td class="alert-cell"><span class="dot dot-medium"></span> Power fluctuation</td>
+                        <td colspan="2" class="alert-cell" style="text-align:center;color:#6b7280;">No active alerts</td>
                     </tr>
-                    <tr>
-                        <td class="device-cell">Water Heater</td>
-                        <td class="alert-cell"><span class="dot dot-high"></span> Operating outside peak hours</td>
-                    </tr>
+                    {% endfor %}
                 </tbody>
             </table>
         </section>
@@ -56,6 +54,7 @@
             <div class="chart-box">
                 <canvas id="currentEnergyChart"></canvas>
             </div>
+            <p id="weekNote" style="margin:10px 0 0;color:#6b7280;font-size:14px;"></p>
         </section>
 
         <section class="card">
@@ -63,6 +62,7 @@
             <div class="chart-box">
                 <canvas id="forecastEnergyChart"></canvas>
             </div>
+            <p id="forecastNote" style="margin:10px 0 0;color:#6b7280;font-size:14px;"></p>
         </section>
     </div>
 
@@ -70,7 +70,7 @@
         <section class="card" style="text-align: center;">
             <h3 style="color: #666; font-size: 16px; margin-bottom: 10px;">Total Active Alerts</h3>
             <div style="font-size: 48px; font-weight: 800; color: var(--ener-blue, #11428D);">
-                3
+                {{ active_alert_count }}
             </div>
         </section>
 
@@ -80,20 +80,21 @@
                 <a href="{% url 'devices' %}" class="view-all-link">View All Devices →</a>
             </div>
             <div class="devices-sidebar-list">
-                <a class="sidebar-row" href="#">
-                    <span>Living Room AC <span class="alert-count-badge">2</span></span>
+                {% for d in devices %}
+                <a class="sidebar-row" href="{% url 'devices' %}#{{ d.device_id }}">
+                    <span>{{ d.name }}{% if d.alert_count %} <span class="alert-count-badge">{{ d.alert_count }}</span>{% endif %}</span>
                     <span style="color: #999;">›</span>
                 </a>
-                <a class="sidebar-row" href="#">
-                    <span>Kitchen Refrigerator </span>
-                    <span style="color: #999;">›</span>
-                </a>
+                {% empty %}
+                <p style="color:#6b7280;padding:10px 0;">No devices yet.</p>
+                {% endfor %}
             </div>
         </section>
     </div>
 
 </div>
 
+{{ chart_data|json_script:"chart-data" }}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     function toggleUserMenu() {
@@ -111,36 +112,45 @@
         }
     }
 
+    const chartData = JSON.parse(document.getElementById('chart-data').textContent);
+    const week = chartData.week;
+    const fc = chartData.forecast;
+    const kwhAxis = { y: { beginAtZero: true, title: { display: true, text: 'kWh' } } };
+
+    document.getElementById('weekNote').textContent = week.note;
+    document.getElementById('forecastNote').textContent =
+        (fc.total !== null ? 'Forecast total for next week: ' + fc.total.toFixed(2) + ' kWh. ' : '') + fc.note;
+
     const currentCtx = document.getElementById('currentEnergyChart').getContext('2d');
     new Chart(currentCtx, {
         type: 'bar',
         data: {
-            labels: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+            labels: week.labels,
             datasets: [{
                 label: 'Consumption (kWh)',
-                data: [120, 150, 180, 130, 160, 200, 210],
+                data: week.values,
                 backgroundColor: '#11428D',
                 borderRadius: 4
             }]
         },
-        options: { responsive: true, maintainAspectRatio: false }
+        options: { responsive: true, maintainAspectRatio: false, scales: kwhAxis }
     });
 
     const forecastCtx = document.getElementById('forecastEnergyChart').getContext('2d');
     new Chart(forecastCtx, {
         type: 'line',
         data: {
-            labels: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+            labels: fc.labels,
             datasets: [{
                 label: 'Forecast (kWh)',
-                data: [130, 145, 170, 140, 155, 210, 220],
+                data: fc.values,
                 borderColor: '#F6B819',
                 backgroundColor: 'rgba(246, 184, 25, 0.1)',
                 fill: true,
                 tension: 0.4
             }]
         },
-        options: { responsive: true, maintainAspectRatio: false }
+        options: { responsive: true, maintainAspectRatio: false, scales: kwhAxis }
     });
 </script>
 {% endblock %}
