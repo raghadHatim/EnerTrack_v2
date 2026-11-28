@@ -177,3 +177,10 @@ def device_add_view(request):
         error = "Could not save the device. Please try again."
 
     return render(request, 'dashboard/device_add.html', {'received': post, 'error': error})
+
+@login_required
+@require_POST
+def device_delete_view(request, device_id):
+    device = get_object_or_404(Device, device_id=device_id, user=request.user)
+    device.delete()
+    return JsonResponse({"status": "ok"})

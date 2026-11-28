@@ -247,3 +247,83 @@
         opacity: 1;
     }
 }
+
+@media (max-width: 768px) {
+    .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .dashboard-header .header-actions,
+    .dashboard-header .btn-add-device {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .dashboard-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .main-col,
+    .side-col {
+        display: contents;
+    }
+
+    .area-total-alerts   { order: 1; }
+    .area-latest-alerts  { order: 2; }
+    .area-devices        { order: 3; }
+    .area-chart-week     { order: 4; }
+    .area-chart-forecast { order: 5; }
+
+    .dashboard-grid .card {
+        padding: 20px 16px;
+        width: 100%;
+    }
+
+    .alerts-header {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .alerts-header h2,
+    .alerts-header h3,
+    .card h2 {
+        font-size: 17px;
+        text-align: left;
+    }
+
+    .view-all-link {
+        font-size: 14px;
+    }
+
+    .chart-box {
+        height: 220px;
+    }
+
+    .dashboard-grid .alerts-header {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: nowrap;
+        width: 100%;
+        gap: 8px;
+    }
+
+    .dashboard-grid .alerts-header h2,
+    .dashboard-grid .alerts-header h3 {
+        font-size: 16px;
+        margin: 0;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .dashboard-grid .view-all-link {
+        font-size: 13px;
+        white-space: nowrap;
+        margin-left: auto;
+    }
+}

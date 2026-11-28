@@ -344,3 +344,36 @@ a:hover {
 .status-badge.warning .dot {
     background-color: #d97706;
 }
+
+@media (max-width: 768px) {
+    .site-header {
+        padding: 12px 16px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .site-header .logo img {
+        height: 50px;
+    }
+
+    .main-content {
+        padding: 20px 12px;
+    }
+
+    .alerts-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .alerts-card {
+        padding: 16px;
+        overflow-x: auto;
+    }
+
+    .alerts-table th,
+    .alerts-table td {
+        padding: 12px 10px;
+        font-size: 14px;
+    }
+}

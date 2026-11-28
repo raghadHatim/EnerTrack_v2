@@ -19,7 +19,7 @@
 <div class="dashboard-grid">
 
     <div class="main-col">
-        <section class="card alerts-table-card">
+        <section class="card alerts-table-card area-latest-alerts">
             <div class="alerts-header">
                 <div style="display: flex; align-items: center; gap: 10px;">
                     <i class="fa-solid fa-triangle-exclamation" style="color: #ef4444; font-size: 18px;"></i>
@@ -49,7 +49,7 @@
             </table>
         </section>
 
-        <section class="card">
+        <section class="card area-chart-week">
             <h2> Energy Consumption — Current Week</h2>
             <div class="chart-box">
                 <canvas id="currentEnergyChart"></canvas>
@@ -57,7 +57,7 @@
             <p id="weekNote" style="margin:10px 0 0;color:#6b7280;font-size:14px;"></p>
         </section>
 
-        <section class="card">
+        <section class="card area-chart-forecast">
             <h2> Energy Consumption Forecast — Next Week</h2>
             <div class="chart-box">
                 <canvas id="forecastEnergyChart"></canvas>
@@ -67,14 +67,14 @@
     </div>
 
     <div class="side-col">
-        <section class="card" style="text-align: center;">
+        <section class="card area-total-alerts" style="text-align: center;">
             <h3 style="color: #666; font-size: 16px; margin-bottom: 10px;">Total Active Alerts</h3>
             <div style="font-size: 48px; font-weight: 800; color: var(--ener-blue, #11428D);">
                 {{ active_alert_count }}
             </div>
         </section>
 
-        <section class="card">
+        <section class="card area-devices">
             <div class="alerts-header" style="border-bottom: 1px solid #eee; padding-bottom: 10px;">
                 <h3 style="margin: 0;">Monitored Devices</h3>
                 <a href="{% url 'devices' %}" class="view-all-link">View All Devices →</a>

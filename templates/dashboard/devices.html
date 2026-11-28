@@ -5,6 +5,7 @@
 
 {% block content %}
 <link rel="stylesheet" href="{% static 'dashboard/css/devices.css' %}?v=4">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 {% url 'device_add' as add_url %}
 
 <section class="dv-page">
@@ -16,16 +17,21 @@
         <h1>Devices</h1>
         <p>{{ devices|length }} monitored device{{ devices|length|pluralize }}</p>
       </div>
-      <a class="dv-add" href="{{ add_url|default:'#' }}">+ Add Device</a>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <a href="{% url 'home' %}" class="btn-back">
+          ← Back to Dashboard
+        </a>
+        <a class="dv-add" href="{{ add_url|default:'#' }}">+ Add Device</a>
+      </div>
     </div>
 
     <div class="dv-grid">
       {% for d in devices %}
-      <a class="dv-card dv-link" href="#{{ d.device_id }}"
-         data-id="{{ d.device_id }}" data-name="{{ d.name }}" data-type="{{ d.device_type }}"
-         data-kind="{{ d.kind }}" data-status="{{ d.status }}" data-status-label="{{ d.status_label }}"
-         data-location="{{ d.location }}" data-rated="{{ d.rated_power }}" data-plug="{{ d.plug_id }}"
-         data-power="{{ d.power }}" data-voltage="{{ d.voltage }}" data-current="{{ d.current }}">
+      <a class="dv-card dv-link" href="#{{ d.device_id }}" data-id="{{ d.device_id }}" data-name="{{ d.name }}"
+        data-type="{{ d.device_type }}" data-kind="{{ d.kind }}" data-status="{{ d.status }}"
+        data-status-label="{{ d.status_label }}" data-location="{{ d.location }}" data-rated="{{ d.rated_power }}"
+        data-plug="{{ d.plug_id }}" data-power="{{ d.power }}" data-voltage="{{ d.voltage }}"
+        data-current="{{ d.current }}">
         <div class="dv-stage" data-kind="{{ d.kind }}" data-status="{{ d.status }}">
           <canvas aria-label="3D model of {{ d.name }}"></canvas>
         </div>
@@ -65,17 +71,50 @@
 
         <h3 class="dv-section">Device info</h3>
         <dl class="dv-rows">
-          <div><dt>Type</dt><dd id="d-type"></dd></div>
-          <div><dt>Location</dt><dd id="d-location"></dd></div>
-          <div><dt>Rated power</dt><dd id="d-rated"></dd></div>
-          <div><dt>Smart plug ID</dt><dd id="d-plug"></dd></div>
+          <div>
+            <dt>Type</dt>
+            <dd id="d-type"></dd>
+          </div>
+          <div>
+            <dt>Location</dt>
+            <dd id="d-location"></dd>
+          </div>
+          <div>
+            <dt>Rated power</dt>
+            <dd id="d-rated"></dd>
+          </div>
+          <div>
+            <dt>Smart plug ID</dt>
+            <dd id="d-plug"></dd>
+          </div>
         </dl>
 
         <h3 class="dv-section">Live readings</h3>
         <div class="dv-stats">
-          <div class="dv-stat"><i class="fa-solid fa-bolt"></i><span>Power</span><strong><b id="d-power"></b> W</strong></div>
-          <div class="dv-stat"><i class="fa-solid fa-plug"></i><span>Voltage</span><strong><b id="d-voltage"></b> V</strong></div>
-          <div class="dv-stat"><i class="fa-solid fa-wave-square"></i><span>Current</span><strong><b id="d-current"></b> A</strong></div>
+          <div class="dv-stat"><i class="fa-solid fa-bolt"></i><span>Power</span><strong><b id="d-power"></b> W</strong>
+          </div>
+          <div class="dv-stat"><i class="fa-solid fa-plug"></i><span>Voltage</span><strong><b id="d-voltage"></b>
+              V</strong></div>
+          <div class="dv-stat"><i class="fa-solid fa-wave-square"></i><span>Current</span><strong><b id="d-current"></b>
+              A</strong></div>
+        </div>
+        <div
+          style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end;">
+          <button type="button" id="btn-delete-device" style="
+              display: inline-flex;
+              align-items: center;
+              gap: 8px;
+              padding: 10px 18px;
+              background-color: #fef2f2;
+              color: #dc2626;
+              border: 1px solid #fecaca;
+              border-radius: 10px;
+              font-weight: 600;
+              font-size: 14px;
+              cursor: pointer;
+          ">
+            <i class="fa-solid fa-trash"></i> Delete Device
+          </button>
         </div>
       </div>
     </div>
@@ -89,51 +128,100 @@
 
 {% url 'devices_live' as live_url %}
 <script>
-/* Live updates: every few seconds ask the server for the newest readings. */
-(function () {
-  var LIVE_URL = "{{ live_url }}";
-  var EVERY_MS = 5000;
-  if (!LIVE_URL) return;
+  /* Live updates: every few seconds ask the server for the newest readings. */
+  (function () {
+    var LIVE_URL = "{{ live_url }}";
+    var EVERY_MS = 5000;
+    if (!LIVE_URL) return;
 
-  function setText(id, text) {
-    var el = document.getElementById(id);
-    if (el) el.textContent = text;
-  }
+    function setText(id, text) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
 
-  function apply(devs) {
-    var cards = document.querySelectorAll('.dv-link[data-id]');
-    if (cards.length !== devs.length) { location.reload(); return; }   // a device was added/removed
-    var detail = document.getElementById('detail');
-    var openId = (document.getElementById('d-id') || {}).textContent;
+    function apply(devs) {
+      var cards = document.querySelectorAll('.dv-link[data-id]');
+      if (cards.length !== devs.length) { location.reload(); return; }   // a device was added/removed
+      var detail = document.getElementById('detail');
+      var openId = (document.getElementById('d-id') || {}).textContent;
 
-    for (var i = 0; i < devs.length; i++) {
-      var d = devs[i];
-      var card = document.querySelector('.dv-link[data-id="' + d.device_id + '"]');
-      if (!card) { location.reload(); return; }
-      if (card.dataset.status !== d.status) { location.reload(); return; }  // look & 3D animation change with status
+      for (var i = 0; i < devs.length; i++) {
+        var d = devs[i];
+        var card = document.querySelector('.dv-link[data-id="' + d.device_id + '"]');
+        if (!card) { location.reload(); return; }
+        if (card.dataset.status !== d.status) { location.reload(); return; }  // look & 3D animation change with status
 
-      card.dataset.statusLabel = d.status_label;
-      card.dataset.power = d.power;
-      card.dataset.voltage = d.voltage;
-      card.dataset.current = d.current;
+        card.dataset.statusLabel = d.status_label;
+        card.dataset.power = d.power;
+        card.dataset.voltage = d.voltage;
+        card.dataset.current = d.current;
 
-      if (detail && !detail.hidden && openId && openId.trim() === d.device_id) {
-        setText('d-power', Number(d.power).toFixed(1));
-        setText('d-voltage', Number(d.voltage).toFixed(1));
-        setText('d-current', Number(d.current).toFixed(2));
-        setText('d-status', d.status_label);
+        if (detail && !detail.hidden && openId && openId.trim() === d.device_id) {
+          setText('d-power', Number(d.power).toFixed(1));
+          setText('d-voltage', Number(d.voltage).toFixed(1));
+          setText('d-current', Number(d.current).toFixed(2));
+          setText('d-status', d.status_label);
+        }
       }
     }
-  }
 
-  function poll() {
-    if (document.hidden) return;                       // do nothing while the tab is in the background
-    fetch(LIVE_URL, { credentials: 'same-origin', cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) { if (data && data.devices) apply(data.devices); })
-      .catch(function () { /* server busy or offline: try again next time */ });
-  }
-  setInterval(poll, EVERY_MS);
-})();
+    function poll() {
+      if (document.hidden) return;                       // do nothing while the tab is in the background
+      fetch(LIVE_URL, { credentials: 'same-origin', cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) { if (data && data.devices) apply(data.devices); })
+        .catch(function () { /* server busy or offline: try again next time */ });
+    }
+    setInterval(poll, EVERY_MS);
+  })();
+</script>
+
+<!-- Delet Device -->
+<script>
+document.getElementById('btn-delete-device')?.addEventListener('click', function () {
+  const deviceId = (document.getElementById('d-id')?.textContent || '').trim();
+  const deviceName = (document.getElementById('d-name')?.textContent || 'this device').trim();
+  if (!deviceId) return;
+
+  Swal.fire({
+    title: 'Delete ' + deviceName + '?',
+    text: 'All historical readings and alerts for this device will be permanently removed.',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#dc2626',
+    cancelButtonColor: '#64748b',
+    confirmButtonText: 'Yes, delete it',
+    cancelButtonText: 'Cancel'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      fetch(`/devices/${encodeURIComponent(deviceId)}/delete/`, {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': '{{ csrf_token }}',
+          'Content-Type': 'application/json'
+        }
+      })
+      .then(res => {
+        if (!res.ok) throw new Error('Failed');
+        return res.json();
+      })
+      .then(() => {
+        Swal.fire({
+          title: 'Deleted!',
+          text: deviceName + ' has been removed.',
+          icon: 'success',
+          timer: 1400,
+          showConfirmButton: false
+        }).then(() => {
+          window.location.hash = '';
+          window.location.reload();
+        });
+      })
+      .catch(() => {
+        Swal.fire('Error', 'Could not delete the device. Please try again.', 'error');
+      });
+    }
+  });
+});
 </script>
 {% endblock %}
