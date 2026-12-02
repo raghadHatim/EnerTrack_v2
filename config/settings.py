@@ -25,7 +25,8 @@ SECRET_KEY = 'django-insecure-fjztes=$33zh@jiwj_(06_ta**35ur4c=_%85@*yi2+c&(%n0q
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['enertrack-v2.onrender.com', '.onrender.com', '127.0.0.1', 'localhost']
+CSRF_TRUSTED_ORIGINS = ['https://enertrack-v2.onrender.com']
 
 
 # Application definition
