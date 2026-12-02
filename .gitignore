@@ -27,3 +27,6 @@ staticfiles/
 # --- Environment & Secret Files ---
 .env
 *.log
+
+# Render files
+staticfiles/
